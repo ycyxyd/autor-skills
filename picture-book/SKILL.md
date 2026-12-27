@@ -153,3 +153,36 @@ Yang 硬要求（违反即淘汰重出）：人物一致性必须遵守（第9�
 5. 版式节奏：落地跨页、全幅字幕条、无字情绪页等 3-4 种版式按故事节奏混排（huashu-design）。
 6. 图像 QA 半自动：一致性比对（母图特征）、视线/落地检测辅助筛候选，人工只做终审。
 7. 每本书复盘后更新本节：不足划掉或降级、新坑补入，版本号递增（v1→v2…），同步 GitHub/Paperclip/Notion。
+
+## v2 架构目标（2026-12-28 Yang 定：小飞大脑 → Paperclip 调用 → Windmill 纯工作流）
+Yang 定调：实验期可用小飞手搓流程验证方法；**今后风格定下来后，架构必须是：小飞是大脑（创意/判断/验收），程序写好流程，Paperclip 调用调度，Windmill 纯工作流节点执行**。手搓只许出现在实验验证阶段；方法一旦验证，立即拆成节点固化，不许长期靠小飞临时脚本。每本书边做边记录「哪些步骤可固化为 Windmill 节点」，书后复盘更新本节。
+
+### 分工原则
+- **小飞（大脑，不进 Windmill）**：选题与故事创作、风格推荐与确认对话、分镜创意、角色圣经撰写、候选图审美终审、残余瑕疵取舍、发行放权判断、与 Yang 的确认门沟通。判断类工作不伪装成确定性节点。
+- **Paperclip（调用调度）**：每本书建项目/issue 树（选题→定妆→样张→整本→校验→发行包），节点状态与审批门挂 issue；到确认门（风格/定妆/样张/发行）停下等 Yang；调用 Windmill flow 并回写结果（job id、产物路径、校验报告）到 issue；成熟度/连续成功版数记账。
+- **Windmill（纯工作流节点执行）**：输入输出确定的步骤全部节点化，参数化（风格锚/角色锚/分镜表作为输入数据传入），不含审美判断；失败可重跑单节点；产物落持久目录并返回路径清单。
+
+### 节点拆分清单（v2 目标，按流水线顺序）
+| # | 节点 | 执行方 | 输入 → 输出 | 状态 |
+|---|---|---|---|---|
+| 1 | 风格选择门 | 小飞对话+Paperclip 记录 | 菜单 → 选定风格锚文件 | 实验期手搓，规则已定 |
+| 2 | 故事账/分镜表生成 | 小飞写，Windmill 校验格式 | 剧本 → story-ledger.json + page-plan.json（走位账） | 格式校验待节点化 |
+| 3 | 火柴人小样渲染 | Windmill 纯节点 | page-plan → stick-figure contact sheet | 待建（代码绘图） |
+| 4 | 角色锚点 YAML 校验 | Windmill 纯节点 | anchors.yaml → 校验报告（字段齐全/色号合法） | 待建 |
+| 5 | 定妆母图生成 | Windmill 调 ComfyUI | 锚点 prompt+seed → 候选母图×N | 待节点化（现手搓 gen.py） |
+| 6 | 母图抠纯色底 | Windmill 纯节点 | 母图 → plain-bg 母图（rembg） | 待节点化（现手搓） |
+| 7 | 人物姿势图生成 | Windmill 调 ComfyUI | 母图+IPAdapter 0.42+分镜动作 → 候选×≥4/页 | 待节点化 |
+| 8 | 背景图生成 | Windmill 调 ComfyUI | 场景 prompt → 候选背景×N | 待节点化 |
+| 9 | 候选初筛（机械） | Windmill 纯节点 | 候选 → 尺寸/水印区/空白检测报告 | 待建 |
+| 10 | 候选终审 | **小飞判断** | 候选+走位账 → 选定图/重出清单 | 永久留小飞 |
+| 11 | 两段合成+接触阴影 | Windmill 纯节点 | 人物图+背景图+位置参数 → 合成图 | 待节点化（现 composite.py） |
+| 12 | 放大 2048 | Windmill 调 ComfyUI/ESRGAN | 合成图 → 2048px 图 | 待节点化 |
+| 13 | 版式合成 EPUB/PDF/封面 | Windmill 纯节点 | 图+文案+版式模板 → EPUB/预览PDF/印刷PDF/封面JPG | 待节点化（现 build.py） |
+| 14 | 自校验 validate | Windmill 纯节点 | 产物 → 41+项校验报告 PASS/FAIL | 已有脚本，待挂 flow |
+| 15 | 发行包/元数据 | Windmill 纯节点 | 书信息 → KDP/Play 元数据+清单 | 已有 f/book 模板，待接新管线 |
+| 16 | 发布 | Yang 人工（成熟放权后另议） | 发行包 → 上架 | 人工门 |
+
+### Paperclip 调用方式（目标形态）
+Paperclip issue 推进到某节点 → 触发对应 Windmill flow（`POST /api/w/default/jobs/run/f/book/<flow>`，参数含书 slug/风格锚/分镜表路径）→ 轮询 job → 结果（产物路径+校验报告）回写 issue 评论 → 下一节点或停确认门。Windmill flow 命名：`f/book/style_gate_check`、`f/book/storyboard_render`、`f/book/character_master`、`f/book/page_generate`、`f/book/page_composite`、`f/book/book_build`、`f/book/book_validate`。GPU 纪律节点化：生图 flow 前置检查 strata 状态、串行锁，完事恢复。
+### 固化节奏
+每本书实验中手搓的步骤，书后一周内拆节点进 Windmill 并用该书数据回归测试；下一本书只许手搓新验证点。五种风格五本书（2026-12-28 Yang 确认按建议顺序）即固化载体：A1 先行验证 jisai 方法（故事账/走位账/全员定妆/火柴人小样）。
