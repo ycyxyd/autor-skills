@@ -5,7 +5,9 @@ description: 儿童绘本全流程：故事拆页、角色圣经、无字插画�
 
 # 儿童绘本 Skill（小飞版）
 
-出处与协议：整合改写自 kangqiang1996-bot/picture-book-generator（MIT）、Hermess/picturebook-maker（无 LICENSE，仅借鉴版式思想）、ComposioHQ/awesome-claude-skills document-skills/pdf（Proprietary，仅借鉴工具选型，不复制文本）、glebis/claude-skills pdf-generation（MIT）、joshyattridge/amazon-kdp-skill（无 LICENSE，仅借鉴 dry-run 安全模式）。不整段复制原文。
+出处与协议：整合改写自 kangqiang1996-bot/picture-book-generator（MIT）、Hermess/picturebook-maker（无 LICENSE，仅借鉴版式思想）、ComposioHQ/awesome-claude-skills document-skills/pdf（Proprietary，仅借鉴工具选型，不复制文本）、glebis/claude-skills pdf-generation（MIT）、joshyattridge/amazon-kdp-skill（无 LICENSE，仅借鉴 dry-run 安全模式）、alchaincyf/huashu-design（MIT，版式设计）、taoxee/aigc-character-sheet（MIT，角色设定表）；GenielabsOpenSource/style-consistency-ai 为 PolyForm Noncommercial，只借鉴通用方法思想、不复制文本/代码，商用书慎用；Xuanwinnie/character-turnaround 无 LICENSE，只借鉴身份锚点思想。不整段复制原文。
+
+**定稿状态（2026-12-28）**：本 skill 的版式设计、角色一致性与故事构图方法已在《小狐狸的柏林之旅》实验版全书验证（13 张全重绘+三语版式重做，自校验 41/41 通过），Yang 2026-12-28 00:07 确认满意，按验证方法定稿。后续绘本默认按此执行；新题材/新画风仍先出方向样张+试跑页给 Yang 选。
 
 ## 铁律（第一版失败教训）
 1. 人物一致性靠流程不靠运气：先角色圣经+角色设定图，Yang 确认后才出内页；禁止 13 张并行盲生。
@@ -55,7 +57,7 @@ storybook/<slug>/{00-brief,01-character-bible,02-page-plan,03-cover-plan}.md, pr
 EPUB 校验清单（脚本自动查 + 抽查）：
 1. nav：manifest 含 nav.xhtml 且 properties="nav"，恰好一个；spine/目录链接可达。
 2. cover-image：封面图 manifest 项 properties="cover-image"，封面页存在。
-3. CSS 不外泄：所有 `<style>` 内容 CDATA 包裹 `<style><![CDATA[...]]></style>`；逐页抽查渲染文本，正文不得出现 body{/font-family/#777 等代码乱码；无嵌套 style 标签。
+3. CSS 不外泄：EPUB 用外部 CSS 文件（style.css）链接、禁止内联 `<style>`（验证结论：内联样式会被部分阅读器当正文显示成乱码，CDATA 包裹也不保险）；逐页抽查渲染文本，正文不得出现 body{/font-family/#777 等代码乱码。
 4. zip 完整性：mimetype 第一项且不压缩，zip test 无损坏。
 5. 图片数与章节数一致，图片文件都在 manifest 内，无缺图/多图。
 6. 元数据：标题/作者/语言/identifier/dcterms:modified 齐全。
@@ -75,3 +77,24 @@ PDF 校验：页数与预期一致、出血尺寸正确、字体已嵌入（pdff
 9. 文字完整性：布局先算预算（图高+标题+行数×行高 ≤ 页高-安全边距），断言防溢出；文字不许裁切，超了就缩图/缩字号/分页，绝不让字消失（第四章少"来"字教训）。
 10. EPUB 样式：用外部 CSS 文件（style.css）链接，禁止内联 <style>（阅读器会把 CSS 当正文显示成乱码）；img{width:100%;height:auto} 保比例。
 11. 评审自查（6 维度简化）：概念/层级/细节/功能/创新+哲学一致；交付前渲染成图逐页打开看，先改最伤的结构问题，再改手艺；改完再截再看。
+
+## 角色一致性+故事构图（2026-12-28 定稿，《小狐狸的柏林之旅》实验验证，Yang 满意）
+Yang 硬要求（违反即淘汰重出）：人物一致性必须遵守（第9章菲菲变仓鼠样教训）；整套服装或真实动物无衣、禁止只穿上衣没裤子；人物落地站稳（第6章悬空、施普雷河站水里教训：地面接触+接触阴影+正确比例）；禁止游客自拍构图（视线朝故事对象、做动作与场景互动，背影/侧面/坐姿/指路/远景多样，像绘本叙事）；地标一眼可辨认并占显著位置；故事内容与插画图文契约一致。
+研究来源（只读，不运行脚本）：GenielabsOpenSource/style-consistency-ai（PolyForm Noncommercial，只借鉴方法思想）、taoxee/aigc-character-sheet（MIT，三视图+六表情+配色板）、Xuanwinnie/character-turnaround（无 LICENSE，只借鉴身份锚点思想）、MengTo/Skills、qu-skills/superpowers、Saeyeon-developer/character-design-sheet。
+
+### 验证过的出图管线（本地 ComfyUI SDXL，V100）
+1. 角色视觉锚点 YAML 先行（每角色一份，随书保存，如 book_redesign/anchors.yaml）：`anchor_prompt`（物种/毛色分布/耳尾/固定整套服装/配饰/头身比）原样拼接、只换动作/表情/景别/光影，禁止同义改写锚点；`palette` 色号（毛色/上衣/裤子/围巾等）；`locked_props`；`never_change`（一条尾巴、两只耳、整套服装、非人类等）。风格锚点单独一份（画风/纸纹/光线/叙事构图/落地阴影），负面词单独一份。
+2. 母图优先于文字：先出角色设定表/定妆母图（正/侧/背/表情，Yang 确认），**母图必须抠成纯色底**再用——带背景的母图会污染姿势图。场景人物图用 IPAdapter 挂载纯色底母图锚定身份，**权重 0.42 为验证最优点**（0.6 会复制母图正面站姿、变自拍感；太低则身份漂移）。不用上一张分镜图接力垫图（逐代漂移）。
+3. 两段式合成（单图直出人物过大+地标弱，已淘汰）：① 人物姿势图（IPAdapter 锚定+锚点 prompt+本章动作/视线方向，纯色/简单背景）与地标背景图（纯场景、多 seed 挑图）分别生成；② rembg 抠人物合成到背景前景，人物占比宁小勿大（绘本叙事感），脚下加接触阴影落地，比例与地标协调；③ RealESRGAN x2 放大至 2048px。SDXL 文字绑色弱（围巾/毛衣颜色互换）靠母图锚定解决，不靠堆 prompt 权重。
+4. 故事构图 prompt 规则：每章先写分镜一句话（谁、在哪、做什么、看什么），视线朝故事对象；负面词必含 looking at camera, posing for photo, tourist selfie, floating, flying, levitating, no shadow, extra limbs/tail/ears, human, hamster, shirt only/no pants, text, watermark 等。姿势全书排布多样化，不连续同角度。
+5. 候选与验收：每章候选 ≥4 张选最优；逐张按清单验收——毛色分布/服装主色与整套/标志配饰/不对称特征/耳尾肢体数/视线方向/落地阴影/地标可辨认/无水印无字/图文契约。漂移只重出单张，不在后续图迁就错误。残余瑕疵如实记录交付说明（如视线偏镜头、道具不明显），由 Yang 决定是否单章重出。
+6. 阶梯原则：最简单修复先行（纠偏词→母图 IPAdapter→数据集→管线→LoRA），上一级不够才升级。模型淘汰记录：Animagine XL 把狐狸变人形，已淘汰不用。
+7. GPU 纪律：生图前 mode-strata-stop 释放显存给 ComfyUI，完事停 ComfyUI、mode-strata-gpu 恢复；大模型只放持久 /mnt 目录。
+
+### 自校验门（定稿，validate 脚本全量跑）
+交付/上传前跑 validate 脚本（参考 book_redesign/validate.py，《小狐狸》41 项全 PASS 为样板），任一 FAIL 先修再交付、修后全量重跑：
+- 三语 EPUB 各查：zip 完整、mimetype 首项未压缩、nav 恰好一个且 properties="nav"、cover-image 标记、图片数=13（封面+12章）且都在 manifest、无内联 <style>/CSS 代码外泄、封面副标题与作者小字存在。
+- 中文版加查：拼音逐行对照 pair 结构、关键句完整（如第四章末字"来"）。
+- PDF 各查：页数、页面尺寸（含出血）、字体嵌入（pdffonts yes yes yes）、pdftotext 无 CSS 乱码、副标题/关键句完整。
+- 封面 JPG 查尺寸（KDP 电子书 1600×2560，三语各一张）。
+- 脚本之外再渲染逐页抽查（封面+首/中/末+随机页），校验结果写进交付说明。
