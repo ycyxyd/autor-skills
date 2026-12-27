@@ -49,3 +49,15 @@ storybook/<slug>/{00-brief,01-character-bible,02-page-plan,03-cover-plan}.md, pr
 5. 法语版校对（proofreader-fr）：性数配合、标点前不换行空格、« » 引号、tu/vous 一致；有意重复只提示不动；校对是手术不是重写。
 6. 排版注意：德语 ä/ö/ü/ß、法语重音符须确认嵌入字体字形完整；德语长复合词给文本框留宽，必要时拆行点预设；英文母本定稿后再翻，翻译不改页数结构（每跨页文字量相近）。
 7. 小狐狸多语路线：中文+拼音版先行 → 德语版（柏林本地市场，kinderbuch 档案本地化+朗读复查）→ 英文版（押韵或散文二选一，Yang 定）。
+
+## 交付前自校验（2026-12-27 小狐狸 EPUB 乱码教训，强制门）
+背景：中文 EPUB 缺 nav 目录项被 Google Play 处理拒绝；CSS 样式代码外泄到正文，每页出现 `body{font-family...}` 乱码，Yang 预览时才发现。交付前必须自己校验，不把未校验文件给 Yang、不上传未校验文件。
+EPUB 校验清单（脚本自动查 + 抽查）：
+1. nav：manifest 含 nav.xhtml 且 properties="nav"，恰好一个；spine/目录链接可达。
+2. cover-image：封面图 manifest 项 properties="cover-image"，封面页存在。
+3. CSS 不外泄：所有 `<style>` 内容 CDATA 包裹 `<style><![CDATA[...]]></style>`；逐页抽查渲染文本，正文不得出现 body{/font-family/#777 等代码乱码；无嵌套 style 标签。
+4. zip 完整性：mimetype 第一项且不压缩，zip test 无损坏。
+5. 图片数与章节数一致，图片文件都在 manifest 内，无缺图/多图。
+6. 元数据：标题/作者/语言/identifier/dcterms:modified 齐全。
+PDF 校验：页数与预期一致、出血尺寸正确、字体已嵌入（pdffonts 查）、文字不溢出不压图、封面书脊计算正确。
+交付动作：自己先打开预览逐页看一遍（至少封面+首/中/末页+随机页），或文本抽查每页；校验结果写进交付说明。校验不过先修再交付，修后重新全量校验（不只查改动处）。
