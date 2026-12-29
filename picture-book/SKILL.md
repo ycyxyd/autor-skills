@@ -502,3 +502,18 @@ Albato 绘本品牌 LOGO：橙色纸船 + 青蓝波浪打开的书 + 彩色星�
 - **专名例外**：角色名拼音音译可保留（Feifei/Tuantuan/Doudou/Jiji/Xiaoman/Didi/Lianlian 等），但只能用拉丁字母，禁止附汉字；地名用该语言通用写法（Berlin/Brandenburger Tor）。
 - **提交前逐字检查**：Play/KDP 提交前对英/德版每个字段做语言纯度检查（脚本扫 CJK 汉字区间 + 人工读一遍语法/撇号/变音符号 ä ö ü ß），发现汉字或混杂立即改纯该语言再提交；交付/提交报告附检查结果（零汉字混杂才 PASS）。
 - 简体/繁体版反之：标题简介纯中文，不夹英文单词（Albato/Dong Yang 品牌与署名除外）。
+
+## 涂色本部分（2026-12-29 Yang 夜间任务1）
+研究来源只读：ConardLi/garden-skills crayon-storybook（蜡笔笔触/纸纹/沸腾线，封面示例可带蜡笔感，内页线稿须闭合）、kart-io/picture-skills（MIT，18风格4类：核心/氛围/中国文化/科技）、threerocks/hand-drawn-styles（MIT，23配方，涂色相关：极简线条/蜡笔童涂/墨线/皮影/剪纸感）、bedardandy/coloring-book-skill（代码AGPL-3.0、文档CC BY-SA：只借方法思想不抄代码——参数化角色保一致、粗矢量线、年龄线宽、形状库、白填充由后向前、确定性校验、故事模式10拍）。
+### 产品形态
+- 立体涂色本：涂色→沿虚线剪下→折线折叠→胶水区粘贴→立体场景（如城市+公主+英雄+恶龙）。一本8-十几页涂色页+1提示/组装页+声明页。太难场景降级纯涂色，但剪裁/折叠/胶水标记优先保留。
+- 年龄分档：3-5岁线宽≥8px@2480宽、区域大、每页≤12闭合区、无小细节；6-8岁线宽6px、≤25区、简单图案纹理；9-10岁线宽4-5px、≤45区、细纹样/背景细节。封面标注适龄。
+### 线稿硬规范
+纯黑线白底、无灰度阴影无渐变（封面彩色示例除外）、闭合区域可涂、线条不断裂不重叠成团、肢体完整成对、角色一致、一书一风格、逐图生成后立刻检查（闭合/残缺/伪字/水印）不合格重做。剪裁线=虚线+剪刀图标，折线=点划线，胶水区=斜纹+“胶水”标记，底座/支架页单独标号，组装页图解步骤+安全剪刀提示（成人陪同、安全剪刀、胶水勿入口）。打印A4/Letter单面（背面空白防透色），PDF为主（矢量/300dpi）、EPUB为辅；KDP纸质优先（涂色本电子版价值低，Play电子版作预览/打印版说明），定价涂色本4.99-6.99EUR纸质建议、电子2.99-3.99。
+### 涂色风格菜单（每风格一本验证）
+F1蜡笔绘本线稿（抖线粗轮廓）/F2极简线条（3-5）/F3粗线矢量涂色（参数角色）/F4水墨白描/F5剪纸镂空线/F6年画民俗线/F7皮影镂刻线/F8科技星空线（9-10细节）。封面Autor: Dong Yang，简英德繁元数据，英德标题纯英德，简体说明页拼音逐字对齐（涂色页本身少字）。
+
+### 涂色本线 Windmill 固化（2026-12-29）
+- 纯节点（Windmill default）：`f/coloring/lineart_params`（年龄线宽/闭合区上限/剪折粘标记/prompt规范）→`f/coloring/closure_check`（闭合/灰度/尺寸确定性阈值，吃上游页面统计JSON）→`f/coloring/assembly_page`（组装/提示页四语文案+安全提示）→`f/coloring/package_check`（四语文件齐全+zh-tw DOCX+英德纯语言）；flow `f/coloring/coloring_book_line` 测试 job 01a2bf7a-c4e4-72d1-9276-28ea8dbb3edb success PASS。运行：`POST /api/w/default/jobs/run/f/f/coloring/coloring_book_line`（路径双 f）。
+- 判断节点留小飞：选题/风格菜单确认/角色一致与逐图审美终审/残余取舍/定价终定/发行放权；Paperclip 项目「AI 涂色本线」DOY-36 in_review，成熟度0待Yang验收，不自动发布。
+- 残余：ComfyUI 线稿生图节点未挂；像素级统计脚本待接 build_coloring 产出喂 closure_check；KDP 纸质规格待首本验证。

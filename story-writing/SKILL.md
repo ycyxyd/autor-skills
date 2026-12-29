@@ -55,3 +55,8 @@ novel/<slug>/{设定/,大纲/,正文/,追踪/{状态卡.md,伏笔清单.md,角�
 
 - 插图一致性（小说封面/插图同规，详版见 picture-book skill v1 节）：角色锚点 YAML 原样拼接只换动作表情景别；纯色底母图+IPAdapter 权重 0.42 锚定身份；人物与背景两段式合成+接触阴影落地；故事构图禁止看镜头自拍；地标/场景可辨认；每图候选≥4、清单验收、漂移只重出单张。
 - 自校验门：交付前跑 validate 脚本全量检查（EPUB nav/cover-image/外部 CSS 无外泄/图片数、PDF 页数出血字体嵌入无乱码、封面尺寸），全 PASS 才交付，校验结果写进交付说明。
+
+## 长小说线 Windmill 固化（2026-12-29）
+- 纯节点（Windmill default）：`f/novel/bible_init`（bible/characters/timeline/glossary 骨架）→`f/novel/chapter_state`（章数/字数/缺章/进度）→`f/novel/deai_check`（中英德套话/重复4gram/句长方差机械信号）→`f/novel/package_check`（三语章数一致/字数比例/英德纯语言/EPUB齐全）；flow `f/novel/novel_line` 测试 job 01a2bf7a-cd06-d0dc-2059-f8e1c150adab success PASS。运行：`POST /api/w/default/jobs/run/f/f/novel/novel_line`（路径双 f）。
+- 判断节点留小飞：选题/人物弧光/母题/正文写作/去AI改写/译文质量/发行放权；Paperclip 项目「AI 长小说线」DOY-37 in_review，成熟度0待Yang验收，不自动发布。
+- 残余：章节生成与三语翻译仍实验期手搓；EPUB 构建沿用 f/book 管线未接小说线；novel-writing 空目录待与本 skill 合并口径。
