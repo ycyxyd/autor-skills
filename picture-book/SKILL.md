@@ -314,7 +314,7 @@ Paperclip issue 推进到某节点 → 触发对应 Windmill flow（`POST /api/w
 - 构建器 `~/workspace/storybook/build_integrated.py` 已实现上述评分（打印每页 box/pos/face_overlap 供自校验）；交付前逐页亲眼看总览确认不挡脸，face_overlap>0.02 的页重点复查。
 
 ## 版权/声明页（2026-12-28 Yang 问定，现行规矩）
-每本每语言必须有声明页，默认放**末页**（绘本惯例亦可扉页背面；我们固定版式横版用末页，避免打断封面→序言节奏）。内容：书名/副标题、作者 Dong Yang、出版社 Albato、适读年龄、© 年份 Dong Yang 保留所有权利、未经出版者事先书面许可不得复制/传播/改编、AI 辅助声明（插画与文字由人工智能辅助生成，并经作者人工审核与编辑）、联系方式 kontakt@albato.de；语言对应翻译（繁体用繁体字、英/德本地化）。融入式文字层（同图暗化衬底+居中排字），不重生图。平台后台 AI 申报仍须如实勾选，声明页不替代平台申报。构建器 build_integrated.py copyright_lines() 已实现，自校验查 copyright 页存在。
+每本每语言必须有声明页，默认放**末页**（绘本惯例亦可扉页背面；我们固定版式横版用末页，避免打断封面→序言节奏）。内容：书名/副标题、作者 Dong Yang、出版社 Albato、适读年龄、© 年份 Dong Yang 保留所有权利、未经出版者事先书面许可不得复制/传播/改编、联系方式 kontakt@albato.de；语言对应翻译（繁体用繁体字、英/德本地化）。融入式文字层（同图暗化衬底+居中排字），不重生图。**AI 披露最小化（Yang 2026-12-30，详见 novel-writing §8B）**：声明页不写 AI 辅助声明句（新版起；已提交 Play 的不擅自重传）；平台后台 AI 申报仍须如实勾选（KDP 后台必填），声明页本来就不替代平台申报。音频/视频不口播、不加画面 AI 声明，只勾平台后台标签。构建器 build_integrated.py copyright_lines() 已实现，自校验查 copyright 页存在。
 
 ## 品牌 LOGO 规范（2026-12-28 Yang 选定）
 Albato 绘本品牌 LOGO：橙色纸船 + 青蓝波浪打开的书 + 彩色星星 + "Albato PICTURE BOOKS" 字标。
@@ -560,3 +560,8 @@ F1蜡笔绘本线稿（抖线粗轮廓）/F2极简线条（3-5）/F3粗线矢量
 - Windmill `f/coloring/coloring_book_line`：lineart_params（A版参数）→closure_check→**quality_gate（A版质量门，enforce=true时FAIL抛错整run打回）**→assembly_page→package_check。quality_gate吃逐页统计JSON（ink_ratio/gray_ratio/detail_components/closed_regions/open_contours/line_width_outer_px/line_width_inner_px/工程标记），阈值与本节逐字一致；统计由本地脚本 `coloring-v2/quality_gate.py` 从PNG实测生成，禁止手填凑数。
 - Paperclip DOY-36验收清单与本节一致；Paperclip调度出的任何涂色本，未附quality_gate PASS报告+逐图即检记录+（立体本）打样照片，不得进in_review/正式包/发布队列。
 - 样页先审不批量：新主题/新风格先1–2样页过门+Yang确认，再整本；拿不准做两版供选。
+
+## 系列化硬规范（2027-01-01 Yang 定，写死；全文 your_files/儿童书系列化与工作流-20270101/儿童书系列化硬规范-20270101.md）
+儿童书必须成系列，像《父与子》：固定人物关系、每集一个小事、看完想看下一本。对标只借结构不抄 IP：父与子（固定搭档+视觉笑点+独立可乱序）、Conni（年龄阶梯）、Pixi（统一规格集齐）、Petterson und Findus（固定世界地图）、神奇树屋（固定入口+每册一时空+长线收集）、米菲/小熊宝宝（低龄重复句式）、大卫不可以（重复句变奏+结尾反转）。
+硬规则：①先系列圣经（班底/世界地图/口头禅/视觉锚/年龄阶梯/≥6册题名池）Yang 确认后才写第一册，无圣经不开工；②固定班底主角1+配角2-4各有功能，每册≥2位固定配角、新角色≤1并登记；③重复引擎：小愿望/麻烦→两次失败笑点→第三次靠关系智慧解决→温暖收尾+下册钩子；④每册独立可读+长线钩子，封底印册目与下册预告；⑤年龄阶梯 2-4/4-6/6-8/8+，主角可随册长大；⑥封面版式/角色锚/配色/字体全系列锁死，换风=新系列重确认；⑦系列名+册号连续，四语纯语言，平台 series 字段全册一致；⑧题材矩阵预排（习惯/节日/旅行/职业/动物/科学/情绪/传统）；⑨每册同步规划有声（固定声线）/儿童漫画 M3·M8/涂色，图生成一次四语换文字层 TABU 不变；⑩质量门不降：风格门/调研/逐图即检/融入式/简体拼音/自校验照旧，样册先审，成熟度按系列计数。
+执行：Windmill f/book/children_series_line（series_bible_check→style_gate→research_check→page_plan_validate→image_qc_gate→build_4lang→validate_all→package，判断留小飞）；Paperclip 儿童书系列/有声书/儿童漫画 issue 树验收与本节一致，未附校验报告不得 in_review。现有13本归系列建议见全文（菲菲游世界主推；年画线暂停令不变）。
